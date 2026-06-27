@@ -1,51 +1,45 @@
-package com.example.robotcleaner;
+package com.example.robotcleaner
 
-import android.app.Activity;
-import android.os.Bundle;
-import android.view.View;
-import android.view.Window;
-import android.view.WindowManager;
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import com.example.robotcleaner.ui.theme.RobotCleanerTheme
 
-public class MainActivity extends Activity implements NavigationListener {
-
-    private HomeView homeView;
-    private DetailsView detailsView;
-    private SettingsView settingsView;
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        requestWindowFeature(Window.FEATURE_NO_TITLE);
-        getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
-                WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        getWindow().getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-        );
-
-        homeView = new HomeView(this, this);
-        detailsView = new DetailsView(this, this);
-        settingsView = new SettingsView(this, this);
-
-        setContentView(homeView);
-    }
-
-    @Override
-    public void goHome() {
-        setContentView(homeView);
-    }
-
-    @Override
-    public void goDetails() {
-        setContentView(detailsView);
-    }
-
-    @Override
-    public void goSettings() {
-        setContentView(settingsView);
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            RobotCleanerTheme {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    RobotCleanerApp()
+                }
+            }
+        }
     }
 }
+
+@Composable
+fun RobotCleanerApp() {
+    var currentScreen by remember { mutableStateOf(Screen.HOME) }
+
+    when (currentScreen) {
+        Screen.HOME -> HomeScreen(
+            onGoToDetails = { currentScreen = Screen.DETAILS },
+            onGoToSettings = { currentScreen = Screen.SETTINGS }
+        )
+        Screen.DETAILS -> DetailsScreen(
+            onGoHome = { currentScreen = Screen.HOME },
+            onGoToSettings = { currentScreen = Screen.SETTINGS }
+        )
+        Screen.SETTINGS -> SettingsScreen(
+            onGoHome = { currentScreen = Screen.HOME }
+        )
+    }
+}
+
+enum class Screen { HOME, DETAILS, SETTINGS }
